@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IMIE Short-Term Swing{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">IMIE Short-Term Swing <span class="tag">RESEARCH / PAPER ONLY</span></div>
+  <nav>
+    <a href="/">Overview</a>
+    <a href="/candidates">Candidates</a>
+    <a href="/health">System health</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="banner">Decision-support research output only. NOT a buy/sell recommendation. No automated trading. Order placement capability does not exist in this system.</div>
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">Output statuses are operational labels (RESEARCH_WATCHLIST / ENTRY_REVIEW / REJECTED / INSUFFICIENT_DATA / EXECUTION_BLOCKED / RISK_BLOCKED), never profit guarantees.</footer>
+</body>
+</html>

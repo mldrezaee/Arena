@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Overview</h1>
+
+<section class="grid">
+  <div class="card">
+    <h2>Pilot status</h2>
+    <div class="big status-{{ pilot_status.classification }}">{{ pilot_status.classification }}</div>
+    <ul class="small">
+      {% for r in pilot_status.blocking_reasons %}<li>{{ r }}</li>{% endfor %}
+    </ul>
+    <p class="small">T06: {{ pilot_status.basis.T06 }} &middot; T07: {{ pilot_status.basis.T07 }}</p>
+    <p class="small muted">{{ pilot_status.note }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Data freshness</h2>
+    <p>Latest market date: <b>{{ freshness.latest_market_date or 'n/a' }}</b></p>
+    <p>Last raw receipt: <span class="mono">{{ freshness.last_raw_received or 'n/a' }}</span></p>
+    <p class="small muted">Mode of latest run: {{ run.mode if run else 'n/a' }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Latest screening run</h2>
+    {% if run %}
+      <p>Market date: <b>{{ run.market_date }}</b></p>
+      <p>Universe: <b>{{ run.eligible_count }}</b> eligible &middot; Watchlist: <b>{{ run.watchlist_count }}</b> &middot; Entry review: <b>{{ run.entry_review_count }}</b></p>
+      <p class="mono small">{{ run.run_id }}</p>
+      <p class="small muted">Rule {{ run.rule_version }} &middot; model {{ run.model_version }}</p>
+    {% else %}<p>No screening run recorded yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Providers</h2>
+    <table class="tbl">
+      <tr><th>Provider</th><th>Version</th><th>Role</th><th>Status</th></tr>
+      {% for p in providers %}
+      <tr><td>{{ p.name }}</td><td>{{ p.version or '-' }}</td><td>{{ p.role }}</td>
+          <td class="st st-{{ p.status }}">{{ p.status }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+{% if run %}
+<section class="card">
+  <h2>Watchlist and entry-review candidates <span class="small muted">({{ run.market_date }})</span></h2>
+  {% if watchlist %}
+  <table class="tbl">
+    <tr><th>Rank</th><th>Symbol</th><th>Total score</th><th>Final status</th><th>Confidence</th><th>Reason</th></tr>
+    {% for r in watchlist %}
+    <tr>
+      <td>{{ r.rank }}</td>
+      <td><a href="/candidate/{{ r.instrument_id }}">{{ r.symbol }}</a></td>
+      <td>{{ '%.2f'|format(r.total_score) if r.total_score is not none else '-' }}</td>
+      <td class="st st-{{ r.final_status }}">{{ r.final_status }}</td>
+      <td>{{ r.confidence }}</td>
+      <td class="small">{{ r.status_reason }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No candidates qualified. This is a valid output.</p>{% endif %}
+  <p class="small muted">Status counts across universe: {{ status_counts }}</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Data validation (latest results per test)</h2>
+  <table class="tbl">
+    <tr><th>Test</th><th>Status</th><th>Summary</th></tr>
+    {% for v in validation %}
+    <tr><td>{{ v.test_code }}</td><td class="st st-{{ v.status }}">{{ v.status }}</td><td class="small">{{ v.summary }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

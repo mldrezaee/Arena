@@ -1,0 +1,9 @@
+# IMIE Short-Term Swing runtime + dev dependencies
+mcp>=1.2.0
+iran-bourse-mcp==0.6.0
+tsetmc-mcp==0.2.3
+flask>=3.0
+sqlalchemy>=2.0
+numpy>=1.26
+pytest>=8.0
+uv

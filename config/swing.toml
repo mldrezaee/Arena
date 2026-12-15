@@ -1,0 +1,110 @@
+# IMIE Short-Term Swing - runtime configuration (non-secret).
+# Secrets are NEVER stored here: provider proxy/keys come from environment variables
+# (IRAN_BOURSE_PROXY, TSETMC_MCP_PROXY, IMIE_* env). See docs/11_RUNBOOK_INSTALL_OPERATE.md.
+
+[system]
+name = "IMIE Short-Term Swing"
+mode = "research_pilot"            # research_pilot | paper | historical_backtest
+trading_automation = "DISABLED"    # hard-coded: no order placement capability exists in this codebase
+timezone = "Asia/Tehran"
+market = "TSE+IFB"
+horizon_days = 5
+max_holding_days = 5
+max_watchlist = 10
+max_entry_review = 3
+min_candidates = 0
+
+[paths]
+db = "var/imie_swing.sqlite"
+demo_db = "var/demo.sqlite"
+exports = "var/exports"
+
+[providers.iran_bourse]
+package = "iran-bourse-mcp"
+command = ".venv/bin/iran-bourse-mcp"
+args = ["serve"]
+role = "PRIMARY"
+expected_version = "0.6.0"
+
+[providers.tsetmc_mcp]
+package = "tsetmc-mcp"
+command = "/tmp/venv_tsetmc/bin/tsetmc-mcp"
+args = []
+role = "SECONDARY_COMPARISON"
+expected_version = "0.2.3"
+
+[providers.quantio]
+role = "OPTIONAL_COMPLEMENTARY"
+url = "https://mcp.quantio.ir/"
+status = "UNREACHABLE_FROM_SANDBOX"
+
+[collection]
+# Limits are conservative and configurable; respect provider rate limits.
+request_timeout_s = 20
+max_retries = 1
+retry_backoff_s = 1.5
+min_interval_between_calls_s = 0.35
+max_symbols_per_run = 200
+universe_target_size = 180
+universe_min_daily_value_rial = 5.0e10   # PROVISIONAL_UNCALIBRATED (D05)
+universe_lookback_days = 20
+
+[gates]
+rule_version = "gates-v0.1.0-PROVISIONAL"
+calibration_status = "PROVISIONAL_UNCALIBRATED"
+# All thresholds below are provisional engineering defaults pending empirical calibration (D05).
+min_median_daily_value_rial = 3.0e10
+min_trading_frequency = 0.70          # fraction of last 20 sessions with trades
+max_spread_pct = 3.0
+min_adv_depth_multiple = 1.0
+max_lock_probability = 0.25
+rr_min_ratio = 0.5                     # provisional, to be calibrated on development data (D05)
+max_rel_volume_anomaly = 5.0
+min_price_rial = 1000
+max_consecutive_locked_buy_queue_days = 0
+data_max_age_days_quote = 3
+data_max_age_days_history = 10
+
+[universe]
+version_prefix = "U"
+selection_version = "universe-v0.1.0-PROVISIONAL"
+
+[costs]
+# PROVISIONAL cost model (D07 must validate against historical schedules).
+model_version = "cost-v0.1.0-PROVISIONAL"
+entry_cost_pct = 0.40      # commission + fees, % of notional
+exit_cost_pct = 0.50       # commission + fees + sell tax, % of notional
+slippage_entry_pct = 0.20
+slippage_exit_pct = 0.25
+
+[execution]
+model_version = "exec-v0.1.0-PROVISIONAL"
+entry_rule = "T1_OPEN_WITH_SLIPPAGE_IF_TRADABLE"
+exit_rule = "T5_CLOSE_WITH_SLIPPAGE_IF_TRADABLE"
+max_exit_delay_days = 10
+locked_exit_rule = "HOLD_AND_MARK_UNTIL_EXECUTABLE_ELSE_CENSORED_LOCKED"
+min_traded_volume_for_execution = 1
+
+[backtest]
+# Chronological split (fractions); exact dates determined from data coverage.
+development_fraction = 0.60
+validation_fraction = 0.20
+holdout_fraction = 0.20
+random_seed = 42
+period_days = 5
+
+[statistics]
+alpha = 0.05
+family_m = 3                      # three candidate strategies (Holm adjustment)
+adjustment = "holm"
+bootstrap_method = "moving_block"
+bootstrap_reps = 1000
+bootstrap_block_length = 5        # justified by dependence analysis in report
+ci_level = 0.90
+delta_min_net_return = ""         # D08 REGISTRATION BLOCKER - must be set by owner; empty = unset
+delta_min_status = "PENDING_APPROVAL_D08"
+
+[llm]
+interpretation_version = "template-v0.1.0"
+engine = "DETERMINISTIC_TEMPLATE"  # LLM used only for interpretation; numbers come from DB
+allow_numeric_generation = false

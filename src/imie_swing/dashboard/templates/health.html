@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>System health</h1>
+
+<section class="grid">
+  <div class="card">
+    <h2>Pilot classification</h2>
+    <div class="big status-{{ pilot_status.classification }}">{{ pilot_status.classification }}</div>
+    <ul class="small">{% for r in pilot_status.blocking_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <h2>MCP providers</h2>
+    <table class="tbl">
+      <tr><th>Provider</th><th>Version</th><th>Status</th><th>Tools</th></tr>
+      {% for p in providers %}
+      <tr><td>{{ p.name }}</td><td>{{ p.version or '-' }}</td>
+          <td class="st st-{{ p.status }}">{{ p.status }}</td><td>{{ tool_counts.get(p.name, 0) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Raw capture</h2>
+    <table class="tbl">
+      <tr><th>Tool</th><th>OK</th><th>Failed</th></tr>
+      {% for tool, c in raw_counts.items() %}
+      <tr><td>{{ tool }}</td><td>{{ c.ok }}</td><td>{{ c.failed }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Data-quality events</h2>
+    <table class="tbl">
+      <tr><th>Type</th><th>Count</th></tr>
+      {% for k, v in dq_counts.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+    </table>
+    <p class="small muted">Source reconciliation: {{ reconciliation }}</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Validation tests (T01-T10, most recent per run)</h2>
+  <table class="tbl">
+    <tr><th>Test</th><th>Dataset</th><th>Status</th><th>Summary</th><th>Checked</th><th>Failed</th></tr>
+    {% for v in validation %}
+    <tr><td>{{ v.test_code }}</td><td>{{ v.dataset_label }}</td><td class="st st-{{ v.status }}">{{ v.status }}</td>
+        <td class="small">{{ v.summary }}</td><td>{{ v.n_checked }}</td><td>{{ v.n_failed }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Backtest runs and statistical tests</h2>
+  <table class="tbl">
+    <tr><th>Run</th><th>Split</th><th>Periods</th><th>Trades</th><th>Censored</th><th>Status</th></tr>
+    {% for b in backtests %}
+    <tr><td class="mono small">{{ b.run_id }}</td><td>{{ b.split }}</td><td>{{ b.n_periods }}</td>
+        <td>{{ b.n_trades }}</td><td>{{ b.censored_locked }}</td><td>{{ b.status }}</td></tr>
+    {% endfor %}
+  </table>
+  <table class="tbl">
+    <tr><th>Test</th><th>Candidate</th><th>Estimate</th><th>p</th><th>Holm p</th><th>Method</th></tr>
+    {% for t in tests %}
+    <tr><td>{{ t.test_name }}</td><td>{{ t.candidate }}</td>
+        <td>{{ '%.5f'|format(t.estimate) if t.estimate is not none else '-' }}</td>
+        <td>{{ '%.4f'|format(t.p_value) if t.p_value is not none else '-' }}</td>
+        <td>{{ '%.4f'|format(t.adjusted_p_value) if t.adjusted_p_value is not none else '-' }}</td>
+        <td class="small">{{ t.method }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

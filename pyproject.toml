@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imie-swing"
+version = "0.1.0"
+description = "IMIE Short-Term Swing Research Module (Iran Market Intelligence Engine) - screening, validation, backtesting and paper-trading decision support for TSE/IFB 1-5 day horizon. No order placement."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+runtime = ["mcp>=1.2.0", "flask>=3.0", "sqlalchemy>=2.0"]
+
+[project.scripts]
+imie-swing = "imie_swing.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

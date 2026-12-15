@@ -1,0 +1,111 @@
+{
+ "built_at": "2026-12-15T15:20:32.725170+00:00",
+ "db": "/home/user/Arena/var/imie_swing.sqlite",
+ "db_mb": 35.5,
+ "synthetic": {
+  "sessions": 130,
+  "symbols": 180,
+  "start": "2026-06-13",
+  "end": "2026-12-09"
+ },
+ "ingest": {
+  "symbols": 180,
+  "price_rows": 23400,
+  "investor_rows": 23400,
+  "ticks": 7000,
+  "elapsed_s": 5.7
+ },
+ "queues": {
+  "dates": 130,
+  "buy_queue_rows": 75,
+  "sell_queue_rows": 58,
+  "elapsed_s": 0.4
+ },
+ "validation": {
+  "T01": "PASS",
+  "T02": "PASS",
+  "T03": "PASS",
+  "T04": "PASS",
+  "T05": "PASS",
+  "T06": "PASS",
+  "T07": "NOT_TESTABLE",
+  "T08": "PASS",
+  "T09": "PASS",
+  "T10": "PASS"
+ },
+ "screening": {
+  "run_id": "screen-2026-12-09-demo_synthetic-9cf01129",
+  "market_date": "2026-12-09",
+  "eligible": 42,
+  "entry_review": 3,
+  "watchlist": 7,
+  "status_counts": {
+   "RESEARCH_WATCHLIST": 7,
+   "ENTRY_REVIEW": 3,
+   "REJECTED": 48,
+   "INSUFFICIENT_DATA": 10,
+   "EXECUTION_BLOCKED": 0,
+   "RISK_BLOCKED": 112,
+   "ELIGIBLE": 0
+  },
+  "watchlist_symbols": [
+   [
+    "ENTRY_REVIEW",
+    "SYN102",
+    81.88162203814292
+   ],
+   [
+    "ENTRY_REVIEW",
+    "SYN134",
+    70.56363577987543
+   ],
+   [
+    "ENTRY_REVIEW",
+    "SYN132",
+    65.71501958517948
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN110",
+    63.98799203750081
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN117",
+    61.33516342387466
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN131",
+    59.07564374237462
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN061",
+    58.72311051178321
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN123",
+    58.088839658383094
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN099",
+    56.061131445450464
+   ],
+   [
+    "RESEARCH_WATCHLIST",
+    "SYN121",
+    54.80671675335517
+   ]
+  ]
+ },
+ "portfolio": {
+  "total_return": 0.24949309337474523,
+  "max_drawdown": -0.03811907469736153,
+  "trades_closed": 42,
+  "censored_locked": 0,
+  "hit_rate": 0.6904761904761905
+ }
+}

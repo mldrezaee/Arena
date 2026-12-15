@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Candidates <span class="small muted">{{ run.market_date if run else '' }}</span></h1>
+{% if run %}<p class="small mono">{{ run.run_id }} &middot; rule {{ run.rule_version }} &middot; model {{ run.model_version }}</p>{% endif %}
+<table class="tbl dense">
+  <tr>
+    <th>Rank</th><th>Symbol</th><th>Total score</th><th>Liquidity gate (G03)</th><th>Execution gate (G04)</th>
+    <th>Data quality / confidence</th><th>Final status</th><th>Reason</th>
+  </tr>
+  {% for r in rows %}
+    {% set comp = r.score_components_json %}
+    <tr>
+      <td>{{ r.rank if r.rank is not none else '-' }}</td>
+      <td><a href="/candidate/{{ r.instrument_id }}">{{ r.symbol }}</a></td>
+      <td>{{ '%.2f'|format(r.total_score) if r.total_score is not none else '-' }}</td>
+      <td>{{ 'PASS' if r.gate_passed else 'FAIL' }}</td>
+      <td>{{ 'PASS' if r.gate_passed else 'CHECK' }}</td>
+      <td>{{ r.confidence }}</td>
+      <td class="st st-{{ r.final_status }}">{{ r.final_status }}</td>
+      <td class="small">{{ r.status_reason }}</td>
+    </tr>
+  {% endfor %}
+</table>
+<p class="small muted">Only symbols in ENTRY_REVIEW / RESEARCH_WATCHLIST have ranks; all gate-passing symbols are scored but excluded symbols cannot be restored by a high score.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+var/*.sqlite
+var/*.sqlite-*
+var/exports/
+.DS_Store
+*.egg-info/
+build/
+dist/
+var/full_history/
+*.sqlite-wal
+*.sqlite-shm
+.venv*/

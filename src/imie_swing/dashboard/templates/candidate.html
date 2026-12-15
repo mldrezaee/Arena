@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ row.symbol }} <span class="st st-{{ row.final_status }}">{{ row.final_status }}</span></h1>
+<p class="small mono">{{ row.instrument_id }} &middot; run {{ run.run_id if run else '' }} &middot; market date {{ run.market_date if run else '' }}</p>
+
+<section class="grid">
+  <div class="card">
+    <h2>Score decomposition</h2>
+    <table class="tbl">
+      <tr><th>Factor</th><th>Raw value</th><th>Percentile score</th><th>Weighted contribution</th></tr>
+      {% for k, v in row.raw_factors.items() %}
+      <tr><td>{{ k }}</td><td>{{ '%.4f'|format(v) if v is not none else '-' }}</td>
+          <td>{{ '%.3f'|format(row.scores.get(k)) if row.scores.get(k) is not none else '-' }}</td>
+          <td>{{ '%.2f'|format(row.contributions.get(k)) if row.contributions.get(k) is not none else '-' }}</td></tr>
+      {% endfor %}
+      <tr class="tot"><td>Total</td><td></td><td></td><td><b>{{ '%.2f'|format(row.total_score) if row.total_score is not none else '-' }}</b> / 90</td></tr>
+    </table>
+    <p class="small muted">Weights sum to 90 by design (not renormalized). Liquidity and risk/reward are gates, not scored factors.</p>
+  </div>
+
+  <div class="card">
+    <h2>Gates</h2>
+    <table class="tbl">
+      <tr><th>Gate</th><th>Result</th><th>Reason</th></tr>
+      {% for code, g in row.gate_detail.items() %}
+      <tr><td>{{ code }}</td><td class="st {{ 'st-PASS' if g.passed else 'st-FAIL' }}">{{ 'PASS' if g.passed else 'FAIL' }}</td><td class="small">{{ g.reason }}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>Gate metrics</h3>
+    <ul class="small">
+      {% for k, v in row.metrics.items() %}<li>{{ k }}: {{ '%.4g'|format(v) if v is not none else '-' }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Required interpretation (deterministic template, {{ interp.interpretation_version }})</h2>
+  <p class="small muted">{{ interp.note }}</p>
+  <ol class="interp">
+    {% for k, v in interp.sections.items() %}
+      <li><b>{{ k.replace('_',' ') }}:</b>
+        {% if v is string %}<div>{{ v }}</div>{% else %}<ul>{% for x in v %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Red Team concerns</h2>
+  <table class="tbl">
+    <tr><th>Severity</th><th>Issue</th><th>Evidence</th><th>Impact</th><th>Required action</th></tr>
+    {% for it in redteam %}
+    <tr><td class="sev-{{ it.severity }}">{{ it.severity }}</td><td>{{ it.issue }}</td>
+        <td class="small">{{ it.evidence }}</td><td class="small">{{ it.impact }}</td><td class="small">{{ it.action }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
